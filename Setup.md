@@ -22,6 +22,15 @@ apt install libglu1-mesa-dev -y
 Now you should be able to open Qt Creator and build and test one of the QML examples on your development 
 machine without any problem.
 
+1. Run QtCreator. QtCreator can be found in your Qt5 installation path (chosen in setup program) or can be found by typing QtCreator in the Ubuntu dash menu. When you launch QtCreator, you should have this screen: [[images/setup/qt_home.png]]
+2. Click on one of the example projects and close the window that popped up. For this example, I opened the **Clocks QML example**.
+[[images/setup/example_clock.png]]
+You can configure the application for different **Kits**. A **kit** identifies a **target device and architecture**. Right now you should have **Desktop Qt 5.7.0 GCC 64bit** which identifies your desktop computer architecture. Later we will add a new Kit for our RaspberryPi 2. Click on the **Configure Project** button.
+
+3. Now, you are presented a text editor with a project tree on the left panel. On the bottom of that panel there is a **Run** button. You can also press **Ctrl+R** to run the project. If you have all the libraries on your computer, the program should just compile and run. If it doesn't, either you missed a step or there are new required dependencies by Qt. Just resolve them. Usually the error is self explaining like "missing GL.h" which indicates a missing OpenGL library on the computer.
+[[images/setup/clock_run.png]]
+
 # Cross-compiling Qt5 projects for the Raspberry Pi 2
+
 
 // TODO
