@@ -30,7 +30,15 @@ You can configure the application for different **Kits**. A **kit** identifies a
 3. Now, you are presented a text editor with a project tree on the left panel. On the bottom of that panel there is a **Run** button. You can also press **Ctrl+R** to run the project. If you have all the libraries on your computer, the program should just compile and run. If it doesn't, either you missed a step or there are new required dependencies by Qt. Just resolve them. Usually the error is self explaining like "missing GL.h" which indicates a missing OpenGL library on the computer.
 [[images/setup/clock_run.png]]
 
+Now that Qt works on the development machine, let's configure the RaspberryPi 2.
+
 # Cross-compiling Qt5 projects for the Raspberry Pi 2
+
+https://wiki.qt.io/RaspberryPi2EGLFS
+http://www.ics.com/blog/configuring-qt-creator-raspberry-pi
+
+# Setting up the RaspberryPi 2
+
 
 
 // TODO
