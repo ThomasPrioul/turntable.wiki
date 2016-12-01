@@ -39,6 +39,103 @@ http://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 
 # Setting up the RaspberryPi 2
 
+First, you obviously need a RaspberryPi 2, and an SD card.
 
+1. Get the latest Raspbian Jessie with GUI (Raspbian Jessie with PIXEL) image from https://downloads.raspberrypi.org/raspbian_latest
 
-// TODO
+2. Extract the .img from the .zip and do a raw copy to your SD card.
+On Linux (change the filename and device accordingly) : 
+`sudo dd if=2015-09-24-raspbian-jessie.img of=/dev/sdcard... bs=4M`
+
+On Windows : 
+Use Win32DiskImage : https://sourceforge.net/projects/win32diskimager/
+
+3. Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change it to boot to the console instead of X, change the GPU memory to 256 MB.
+
+4. Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
+
+```
+sudo nano /etc/apt/sources.list
+sudo apt-get update
+sudo apt-get build-dep qt4-x11
+sudo apt-get build-dep libqt5gui5
+sudo apt-get install libudev-dev libinput-dev libts-dev libxcb-xinerama0-dev libxcb-xinerama0
+sudo mkdir /usr/local/qt5pi
+sudo chown pi:pi /usr/local/qt5pi
+```
+If you get errors during this, install the recommended replacement packages and all the missing packages.
+
+5. Go back on the development machine, create our working directory and get a toolchain:  : 
+
+```
+mkdir ~/raspi
+cd ~/raspi
+git clone https://github.com/raspberrypi/tools
+```
+
+6. We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps. Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a while. Replace IP with the address of the Pi.
+
+```
+mkdir sysroot sysroot/usr sysroot/opt
+rsync -avz pi@IP:/lib sysroot
+rsync -avz pi@IP:/usr/include sysroot/usr
+rsync -avz pi@IP:/usr/lib sysroot/usr
+rsync -avz pi@IP:/opt/vc sysroot/opt
+```
+
+7. Adjust symlinks to be relative. Instead of the old fixQualifiedLibraryPaths get a script that works:
+
+```
+wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
+chmod +x sysroot-relativelinks.py
+./sysroot-relativelinks.py sysroot
+```
+
+8. Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use the one that has been tested.
+
+```
+wget http://download.qt.io/official_releases/qt/5.7/5.7.0/single/qt-everywhere-opensource-src-5.7.0.tar.gz
+tar xzf qt-everywhere-opensource-src-5.7.0.tar.gz
+cd qt-everywhere-opensource-src-5.7.0
+```
+
+```
+git clone git://code.qt.io/qt/qt5.git
+cd qt5
+```
+
+Then that we have the source, let's build it (this may take a while):
+
+```
+./configure -release -opengl es2 -device linux-rasp-pi2-g++ -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf- -sysroot ~/raspi/sysroot -opensource -confirm-license -prefix /usr/local/qt5pi -extprefix ~/raspi/qt5pi -hostprefix ~/raspi/qt5 -v
+make # use -j4 if you have a multicore machine
+make install
+```
+
+9. Deploy to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
+```rsync -avz ~/raspi/qt5pi pi@IP:/usr/local```
+
+10. Build and test an example :
+```
+cd qtbase/examples/opengl/qopenglwidget
+~/raspi/qt5/bin/qmake
+make
+scp qopenglwidget pi@IP:/home/pi
+```
+
+11. On the RaspberryPi 2, fix some things :
+```
+echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
+sudo ldconfig
+sudo rm /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0 /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
+sudo ln -s /opt/vc/lib/libEGL.so /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0
+sudo ln -s /opt/vc/lib/libGLESv2.so /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
+sudo ln -s /opt/vc/lib/libEGL.so /opt/vc/lib/libEGL.so.1
+sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
+```
+
+12. Run the example from the RaspberryPi console : 
+```
+./qopenglwidget
+```
+
