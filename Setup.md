@@ -11,7 +11,7 @@ Basically, you need to [download and install Qt 5](https://www.qt.io/download/) 
 In the setup program, select Qt 5.7.0 and make sure you have Qt Quick Controls 2 checked(QML) as well as the GCC x64 binaries.
 
 To actually build Qt programs, you need g++ and other dependencies on your machine. Run the following commands in a terminal to install all of them.
-```sh
+```bash
 sudo apt install build-essential
 apt install libfontconfig1
 apt install mesa-common-dev
@@ -54,7 +54,7 @@ Use Win32DiskImage : https://sourceforge.net/projects/win32diskimager/
 
 4. Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
 
-```
+```bash
 sudo nano /etc/apt/sources.list
 sudo apt-get update
 sudo apt-get build-dep qt4-x11
@@ -67,7 +67,7 @@ If you get errors during this, install the recommended replacement packages and 
 
 5. Go back on the development machine, create our working directory and get a toolchain:  : 
 
-```
+```bash
 mkdir ~/raspi
 cd ~/raspi
 git clone https://github.com/raspberrypi/tools
@@ -75,7 +75,7 @@ git clone https://github.com/raspberrypi/tools
 
 6. We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps. Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a while. Replace IP with the address of the Pi.
 
-```
+```bash
 mkdir sysroot sysroot/usr sysroot/opt
 rsync -avz pi@IP:/lib sysroot
 rsync -avz pi@IP:/usr/include sysroot/usr
@@ -85,7 +85,7 @@ rsync -avz pi@IP:/opt/vc sysroot/opt
 
 7. Adjust symlinks to be relative. Instead of the old fixQualifiedLibraryPaths get a script that works:
 
-```
+```bash
 wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
 chmod +x sysroot-relativelinks.py
 ./sysroot-relativelinks.py sysroot
@@ -93,30 +93,32 @@ chmod +x sysroot-relativelinks.py
 
 8. Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use the one that has been tested.
 
-```
+```bash
 wget http://download.qt.io/official_releases/qt/5.7/5.7.0/single/qt-everywhere-opensource-src-5.7.0.tar.gz
 tar xzf qt-everywhere-opensource-src-5.7.0.tar.gz
 cd qt-everywhere-opensource-src-5.7.0
 ```
 
-```
+```bash
 git clone git://code.qt.io/qt/qt5.git
 cd qt5
 ```
 
 Then that we have the source, let's build it (this may take a while):
 
-```
+```bash
 ./configure -release -opengl es2 -device linux-rasp-pi2-g++ -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf- -sysroot ~/raspi/sysroot -opensource -confirm-license -prefix /usr/local/qt5pi -extprefix ~/raspi/qt5pi -hostprefix ~/raspi/qt5 -v
 make # use -j4 if you have a multicore machine
 make install
 ```
 
 9. Deploy to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
-```rsync -avz ~/raspi/qt5pi pi@IP:/usr/local```
+```bash
+rsync -avz ~/raspi/qt5pi pi@IP:/usr/local
+```
 
 10. Build and test an example :
-```
+```bash
 cd qtbase/examples/opengl/qopenglwidget
 ~/raspi/qt5/bin/qmake
 make
@@ -124,7 +126,7 @@ scp qopenglwidget pi@IP:/home/pi
 ```
 
 11. On the RaspberryPi 2, fix some things :
-```
+```bash
 echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
 sudo ldconfig
 sudo rm /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0 /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
@@ -135,7 +137,7 @@ sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
 ```
 
 12. Run the example from the RaspberryPi console : 
-```
+```bash
 ./qopenglwidget
 ```
 
