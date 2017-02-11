@@ -115,12 +115,12 @@ make # use -j4 if you have a multicore machine
 make install
 ```
 
-9. Deploy to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
+Deploy to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
 ```bash
 rsync -avz ~/raspi/qt5pi pi@IP:/usr/local
 ```
 
-10. Build and test an example :
+Build and test an example :
 ```bash
 cd qtbase/examples/opengl/qopenglwidget
 ~/raspi/qt5/bin/qmake
@@ -128,7 +128,7 @@ make
 scp qopenglwidget pi@IP:/home/pi
 ```
 
-11. On the RaspberryPi 2, fix some things :
+On the RaspberryPi 2, fix some things :
 ```bash
 echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
 sudo ldconfig
@@ -139,7 +139,7 @@ sudo ln -s /opt/vc/lib/libEGL.so /opt/vc/lib/libEGL.so.1
 sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
 ```
 
-12. Run the example from the RaspberryPi console : 
+Run the example from the RaspberryPi console : 
 ```bash
 ./qopenglwidget
 ```
