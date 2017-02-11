@@ -1,4 +1,4 @@
-This project uses Qt 5 (version 5.7.0) on a Raspberry Pi 2.
+This project uses Qt 5 (version 5.7.1) on a Raspberry Pi 2.
 The source code is developed on an Ubuntu16.04-based distribution on an x64 machine.
 
 This tutorial assumes you are running a x64 Ubuntu16.04-based machine.
@@ -11,7 +11,7 @@ To get started, you need to install Qt5 on your Ubuntu 16.04 desktop computer an
 Follow the directions of this tutorial : https://wiki.qt.io/Install_Qt_5_on_Ubuntu
 
 You need to [download and install Qt 5](https://www.qt.io/download/) (Open Source version).  
-In the setup program, select Qt 5.7.0 and make sure you have the **Qt Quick Controls 2** option checked as well as the **GCC x64 binaries**.
+In the setup program, select Qt 5.7.1 and make sure you have the **Qt Quick Controls 2** option checked as well as the **GCC x64 binaries**.
 
 To build Qt programs, you need g++ and other dependencies on your machine.
 Run the following commands in a terminal to install all of them.
