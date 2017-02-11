@@ -25,12 +25,12 @@ sudo apt install libglu1-mesa-dev -y
 Now you should be able to open Qt Creator and build and test one of the QML examples on your development 
 machine without any problem.
 
-1. Run QtCreator. QtCreator can be found in your Qt5 installation path (chosen in setup program) or can be found by typing QtCreator in the Ubuntu dash menu. When you launch QtCreator, you should have this screen: [[images/setup/qt_home.png]]
-2. Click on one of the example projects and close the window that popped up. For this example, I opened the **Clocks QML example**.
+Run QtCreator. QtCreator can be found in your Qt5 installation path (chosen in setup program) or can be found by typing QtCreator in the Ubuntu dash menu. When you launch QtCreator, you should have this screen: [[images/setup/qt_home.png]]
+Click on one of the example projects and close the window that popped up. For this example, I opened the **Clocks QML example**.
 [[images/setup/example_clock.png]]
 You can configure the application for different **Kits**. A **kit** identifies a **target device and architecture**. Right now you should have **Desktop Qt 5.7.0 GCC 64bit** which identifies your desktop computer architecture. Later we will add a new Kit for our RaspberryPi 2. Click on the **Configure Project** button.
 
-3. Now, you are presented a text editor with a project tree on the left panel. On the bottom of that panel there is a **Run** button. You can also press **Ctrl+R** to run the project. If you have all the libraries on your computer, the program should just compile and run. If it doesn't, either you missed a step or there are new required dependencies by Qt. Just resolve them. Usually the error is self explaining like "missing GL.h" which indicates a missing OpenGL library on the computer.
+Now, you are presented a text editor with a project tree on the left panel. On the bottom of that panel there is a **Run** button. You can also press **Ctrl+R** to run the project. If you have all the libraries on your computer, the program should just compile and run. If it doesn't, either you missed a step or there are new required dependencies by Qt. Just resolve them. Usually the error is self explaining like "missing GL.h" which indicates a missing OpenGL library on the computer.
 [[images/setup/clock_run.png]]
 
 Now that Qt works on the development machine, let's configure the RaspberryPi 2.
@@ -44,18 +44,18 @@ http://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 
 First, you obviously need a RaspberryPi 2, and an SD card.
 
-1. Get the latest Raspbian Jessie with GUI (Raspbian Jessie with PIXEL) image from https://downloads.raspberrypi.org/raspbian_latest
+Get the latest Raspbian Jessie with GUI (Raspbian Jessie with PIXEL) image from https://downloads.raspberrypi.org/raspbian_latest
 
-2. Extract the .img from the .zip and do a raw copy to your SD card.
+Extract the .img from the .zip and do a raw copy to your SD card.
 On Linux (change the filename and device accordingly) : 
 `sudo dd if=2015-09-24-raspbian-jessie.img of=/dev/sdcard... bs=4M`
 
 On Windows : 
 Use Win32DiskImage : https://sourceforge.net/projects/win32diskimager/
 
-3. Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change it to boot to the console instead of X, change the GPU memory to 256 MB.
+Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change it to boot to the console instead of X, change the GPU memory to 256 MB.
 
-4. Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
+Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
 
 ```bash
 sudo nano /etc/apt/sources.list
@@ -68,7 +68,7 @@ sudo chown pi:pi /usr/local/qt5pi
 ```
 If you get errors during this, install the recommended replacement packages and all the missing packages.
 
-5. Go back on the development machine, create our working directory and get a toolchain:  : 
+Go back on the development machine, create our working directory and get a toolchain:  : 
 
 ```bash
 mkdir ~/raspi
@@ -76,7 +76,7 @@ cd ~/raspi
 git clone https://github.com/raspberrypi/tools
 ```
 
-6. We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps. Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a while. Replace IP with the address of the Pi.
+We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps. Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a while. Replace IP with the address of the Pi.
 
 ```bash
 mkdir sysroot sysroot/usr sysroot/opt
@@ -86,7 +86,7 @@ rsync -avz pi@IP:/usr/lib sysroot/usr
 rsync -avz pi@IP:/opt/vc sysroot/opt
 ```
 
-7. Adjust symlinks to be relative. Instead of the old fixQualifiedLibraryPaths get a script that works:
+Adjust symlinks to be relative. Instead of the old fixQualifiedLibraryPaths get a script that works:
 
 ```bash
 wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
@@ -94,7 +94,7 @@ chmod +x sysroot-relativelinks.py
 ./sysroot-relativelinks.py sysroot
 ```
 
-8. Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use the one that has been tested.
+Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use the one that has been tested.
 
 ```bash
 wget http://download.qt.io/official_releases/qt/5.7/5.7.0/single/qt-everywhere-opensource-src-5.7.0.tar.gz
