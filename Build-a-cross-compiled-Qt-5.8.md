@@ -5,7 +5,7 @@
     -release \
     -opengl es2 \
     -device linux-rasp-pi2-g++ \
-    -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/bin/arm-linux-gnueabihf- \
+    -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf- \
     -sysroot ~/raspi/sysroot \
     -opensource -confirm-license \
     -make libs -nomake examples -nomake tests -nomake tools \
