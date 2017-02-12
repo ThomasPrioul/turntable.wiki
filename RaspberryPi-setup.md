@@ -16,36 +16,27 @@ max_usb_current=1
 hdmi_group=2
 hdmi_mode=87
 hdmi_cvt 800 480 60 6 0 0 0
+dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=50000,keep_vref_on=0,swapxy=0,pmax=255,xohms=150,xmin=200,xmax=3900,ymin=200,ymax=3900
+gpu_mem=256
 ```
-
+Modify the lines above of that:
+```
+dtparam=i2c_arm=on
+#dtparam=i2s=on
+dtparam=spi=on
+enable_uart=1
+```
 Now insert the card into the RaspberryPi and verify that it boots up properly and that the screen displays correctly.
 
-## Installing the screen driver
+## Testing the touch screen
 
-On the RPi:
+We'll test the raw events from the device files in /dev/ directory.
+
 ```bash
-wget http://www.waveshare.com/w/upload/4/4b/LCD-show-161112.tar.gz
-tar xzvf LCD-show-161112.tar.gz
-cd LCD-show/
-./LCD5-show
+# Go to the device files
+cd /dev/input/
+
+# Display touch events (use event1 if a keyboard is connected, 2 if 2 USB devices, and so on)
+cat event0
 ```
-The Pi will reboot. We'll test this functionnality later.
-
-# Install a desktop environment
-
-This shouldn't have to be necessary, but there are some Qt Libs which require an X11 server. So let's install Raspbian's pixel desktop environement, without all the junk from the full distro.
-
-```
-sudo apt-get update
-sudo apt-get upgrade
-sudo apt-get dist-upgrade
-sudo apt-get clean
-sudo apt-get install --no-install-recommends xserver-xorg
-sudo apt-get install --no-install-recommends xinit
-sudo apt-get install raspberrypi-ui-mods
-```
-Check that the desktop works with `startx`.
-
-# Build the Qt libraries
-
-// TODO
+Now touch the screen, you should see a lot of weird characters showing up on the terminal. This indicates that you're getting events from the touchscreen.
