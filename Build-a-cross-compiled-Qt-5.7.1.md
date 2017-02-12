@@ -1,7 +1,6 @@
 ```bash
 # Configure Qt for cross compilation
-
-./configure \
+<path_from_shadow_build_to_qt5_src_folder>/configure \
     -release \
     -opengl es2 \
     -device linux-rasp-pi2-g++ \
@@ -12,5 +11,6 @@
     -prefix /usr/local/qt5pi \
     -extprefix ~/raspi/qt5pi \
     -hostprefix ~/raspi/qt5 \
+    -skip qtwebengine \
     -v
 ```
