@@ -223,5 +223,9 @@ sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
 
 ## Create a kit in QtCreator and deploy turntableService and turntableClient to the device
 
-// TODO
+### Create a kit
+Follow the step 5 (and only!) of this guide:  
+https://www.ics.com/blog/configuring-qt-creator-raspberry-pi  
 
+### Deploy and debug programs to the Pi
+// TODO
