@@ -1,4 +1,4 @@
-This project uses Qt 5 (version 5.7.1) on a Raspberry Pi 2.
+This project uses Qt 5 (version 5.7.1) on a Raspberry Pi 2, and Qt 5 (version 5.8) on the host.
 The source code is developed on an Ubuntu16.04-based distribution on an x64 machine.
 
 This tutorial assumes you are running a x64 Ubuntu16.04-based machine.
@@ -11,9 +11,10 @@ To get started, you need to install Qt5 on your Ubuntu 16.04 desktop computer an
 Follow the directions of this tutorial : https://wiki.qt.io/Install_Qt_5_on_Ubuntu
 
 You need to [download and install Qt 5](https://www.qt.io/download/) (Open Source version).  
-In the setup program, select Qt 5.7.1 and make sure you have the **Qt Quick Controls 2** option checked as well as the **GCC x64 binaries**.
+In the setup program, select Qt 5.8 and make sure you have the **GCC x64 binaries** option checked.
+Finish the setup wizard. The download should be of ~ 1 GB.
 
-To build Qt programs, you need g++ and other dependencies on your machine.
+To build Qt programs on the host machine, you need g++ and other dependencies on your machine.
 Run the following commands in a terminal to install all of them.
 ```bash
 sudo apt install build-essential
@@ -28,7 +29,7 @@ machine without any problem.
 Run QtCreator. QtCreator can be found in your Qt5 installation path (chosen in setup program) or can be found by typing QtCreator in the Ubuntu dash menu. When you launch QtCreator, you should have this screen: [[images/setup/qt_home.png]]
 Click on one of the example projects and close the window that popped up. For this example, I opened the **Clocks QML example**.
 [[images/setup/example_clock.png]]
-You can configure the application for different **Kits**. A **kit** identifies a **target device and architecture**. Right now you should have **Desktop Qt 5.7.0 GCC 64bit** which identifies your desktop computer architecture. Later we will add a new Kit for our RaspberryPi 2. Click on the **Configure Project** button.
+You can configure the application for different **Kits**. A **kit** identifies a **target device and architecture**. Right now you should have **Desktop Qt 5.8 GCC 64bit** which identifies your desktop computer architecture. Later we will add a new Kit for our RaspberryPi 2. Click on the **Configure Project** button.
 
 Now, you are presented a text editor with a project tree on the left panel. On the bottom of that panel there is a **Run** button. You can also press **Ctrl+R** to run the project. If you have all the libraries on your computer, the program should just compile and run. If it doesn't, either you missed a step or there are new required dependencies by Qt. Just resolve them. Usually the error is self explaining like "missing GL.h" which indicates a missing OpenGL library on the computer.
 [[images/setup/clock_run.png]]
@@ -37,38 +38,45 @@ Now that Qt works on the development machine, let's configure the RaspberryPi 2.
 
 # Cross-compiling Qt5 projects for the Raspberry Pi 2
 
-https://wiki.qt.io/RaspberryPi2EGLFS
-http://www.ics.com/blog/configuring-qt-creator-raspberry-pi
+In this section, we will prepare a RaspberryPi 2 for Qt5 installation and build a cross compiled Qt5 that allows to compile programs on the development machine and transfer and debug them using a single click from QtCreator!
 
-# Setting up the RaspberryPi 2
+Original sources used for this part:
+https://wiki.qt.io/RaspberryPi2EGLFS  
+http://www.ics.com/blog/configuring-qt-creator-raspberry-pi  
+
+## Setting up the RaspberryPi 2
 
 First, you obviously need a RaspberryPi 2, and an SD card.
 
-Get the latest Raspbian Jessie with GUI (Raspbian Jessie with PIXEL) image from https://downloads.raspberrypi.org/raspbian_latest
+Get the latest Raspbian Jessie without GUI (Raspbian Jessie Lite) image from https://downloads.raspberrypi.org/raspbian_latest
 
 Extract the .img from the .zip and do a raw copy to your SD card.
 On Linux (change the filename and device accordingly) : 
-`sudo dd if=2015-09-24-raspbian-jessie.img of=/dev/sdcard... bs=4M`
+`sudo dd if=2015-09-24-raspbian-jessie-lite.img of=/dev/<replace_me_with_sd_card_device> bs=4M`
 
 On Windows : 
 Use Win32DiskImage : https://sourceforge.net/projects/win32diskimager/
 
-Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change it to boot to the console instead of X, change the GPU memory to 256 MB.
+Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change the GPU memory to 256 MB (in `advanced/memory split`).
 
 Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
 
 ```bash
 sudo nano /etc/apt/sources.list
+```
+And uncomment the line starting with deb-src. Save the file.
+
+```bash
 sudo apt-get update
-sudo apt-get build-dep qt4-x11
-sudo apt-get build-dep libqt5gui5
+sudo apt-get install apt-transport-https
+sudo apt-get build-dep qt5-default
 sudo apt-get install libudev-dev libinput-dev libts-dev libxcb-xinerama0-dev libxcb-xinerama0
 sudo mkdir /usr/local/qt5pi
 sudo chown pi:pi /usr/local/qt5pi
 ```
 If you get errors during this, install the recommended replacement packages and all the missing packages.
 
-Go back on the development machine, create our working directory and get a toolchain:  : 
+Go back on the development machine, create our working directory and get a toolchain: 
 
 ```bash
 mkdir ~/raspi
@@ -76,13 +84,18 @@ cd ~/raspi
 git clone https://github.com/raspberrypi/tools
 ```
 
-We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps. Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a while. Replace IP with the address of the Pi.
+We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps.
+We'll create a directory called sysroot which will hold all includes and libs from the RaspberryPi, needed for the cross-compiler to work.
+
+Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a little while. Replace IP with the address or hostname of the Pi.
 
 ```bash
 mkdir sysroot sysroot/usr sysroot/opt
 rsync -avz pi@IP:/lib sysroot
 rsync -avz pi@IP:/usr/include sysroot/usr
 rsync -avz pi@IP:/usr/lib sysroot/usr
+rsync -avz pi@IP:/usr/local/include sysroot/usr
+rsync -avz pi@IP:/usr/local/lib sysroot/usr
 rsync -avz pi@IP:/opt/vc sysroot/opt
 ```
 
@@ -93,54 +106,66 @@ wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-r
 chmod +x sysroot-relativelinks.py
 ./sysroot-relativelinks.py sysroot
 ```
-
-Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use the one that has been tested.
+Now let's build Qt5 for the Raspberry Pi from the source. You have two options, use the last version from git or use a release from the archives.
 
 ```bash
-wget http://download.qt.io/official_releases/qt/5.7/5.7.0/single/qt-everywhere-opensource-src-5.7.0.tar.gz
-tar xzf qt-everywhere-opensource-src-5.7.0.tar.gz
-cd qt-everywhere-opensource-src-5.7.0
+wget http://download.qt.io/official_releases/qt/5.7/5.7.1/single/qt-everywhere-opensource-src-5.7.1.tar.gz
+tar xzf qt-everywhere-opensource-src-5.7.1.tar.gz
 ```
 
+**(NOT TESTED)**
 ```bash
 git clone git://code.qt.io/qt/qt5.git
 cd qt5
+perl init-repository
 ```
 
-Then that we have the source, let's build it (this may take a while):
+Now that we have the source, let's build it (this will take a while):
 
 ```bash
-./configure -release -opengl es2 -device linux-rasp-pi2-g++ -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf- -sysroot ~/raspi/sysroot -opensource -confirm-license -prefix /usr/local/qt5pi -extprefix ~/raspi/qt5pi -hostprefix ~/raspi/qt5 -v
-make # use -j4 if you have a multicore machine
+# Create a shadow build directory (don't pollute src folder with makefiles and build files)
+mkdir ~/raspi/qt5_build
+cd ~/raspi/qt5_build
+
+# Run configure tool (skip webengine and examples to speed up compile time)
+../qt-everywhere-opensource-src-5.7.1/configure \
+    -release \
+    -opengl es2 \
+    -device linux-rasp-pi2-g++ \
+    -device-option CROSS_COMPILE=~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf- \
+    -sysroot ~/raspi/sysroot \
+    -opensource -confirm-license \
+    -make libs -nomake examples -nomake tests -nomake tools \
+    -prefix /usr/local/qt5pi \
+    -extprefix ~/raspi/qt5pi \
+    -hostprefix ~/raspi/qt5 \
+    -skip qtwebengine \
+    -v
+
+# Actually build Qt
+make # use -j4 or more to speed up build time on a multicore machine
+
+# Copy build output to target directory
 make install
 ```
+Qt is now built for the cross compiler and the device, we still need to deploy the device-targeted libs to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
 
-Deploy to the device. We simply sync everything from `~/raspi/qt5pi` to the prefix we configured above. 
 ```bash
 rsync -avz ~/raspi/qt5pi pi@IP:/usr/local
 ```
 
-Build and test an example :
-```bash
-cd qtbase/examples/opengl/qopenglwidget
-~/raspi/qt5/bin/qmake
-make
-scp qopenglwidget pi@IP:/home/pi
-```
-
-On the RaspberryPi 2, fix some things :
+On the RaspberryPi 2, fix some things related to openGL :
 ```bash
 echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
 sudo ldconfig
 sudo rm /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0 /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
 sudo ln -s /opt/vc/lib/libEGL.so /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0
 sudo ln -s /opt/vc/lib/libGLESv2.so /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
+
+# If using QtWebEngine
 sudo ln -s /opt/vc/lib/libEGL.so /opt/vc/lib/libEGL.so.1
 sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
+# End If using QtWebEngine
 ```
 
-Run the example from the RaspberryPi console : 
-```bash
-./qopenglwidget
-```
 
