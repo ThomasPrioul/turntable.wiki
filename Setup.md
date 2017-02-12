@@ -40,7 +40,7 @@ Now that Qt works on the development machine, let's configure the RaspberryPi 2.
 
 In this section, we will prepare a RaspberryPi 2 for Qt5 installation and build a cross compiled Qt5 that allows to compile programs on the development machine and transfer and debug them using a single click from QtCreator!
 
-Original sources used for this part:
+Original sources used for this part:  
 https://wiki.qt.io/RaspberryPi2EGLFS  
 http://www.ics.com/blog/configuring-qt-creator-raspberry-pi  
 
@@ -48,23 +48,78 @@ http://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 
 First, you obviously need a RaspberryPi 2, and an SD card.
 
-Get the latest Raspbian Jessie without GUI (Raspbian Jessie Lite) image from https://downloads.raspberrypi.org/raspbian_latest
+### Installing a distro
+We will use the **Raspbian Jessie Lite** distro as a starting base:  
+https://www.raspberrypi.org/downloads/raspbian/  
 
-Extract the .img from the .zip and do a raw copy to your SD card.
-On Linux (change the filename and device accordingly) : 
-`sudo dd if=2015-09-24-raspbian-jessie-lite.img of=/dev/<replace_me_with_sd_card_device> bs=4M`
+Get the ZIP version and unzip it somewhere on your computer.
+Write the .img file on an SD card, using Win32DiskImager on Windows, or using the **dd** tool on Linux :
+```bash
+sudo dd if=201x-xx-xx-raspbian-jessie.img of=/dev/<sdcardDevice> bs=4M
+```
+### Preparing the touchscreen config
+Append the following lines to the <sdCardDevice>/boot/config.txt file:
+```
+max_usb_current=1
+hdmi_group=2
+hdmi_mode=87
+hdmi_cvt 800 480 60 6 0 0 0
+dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=50000,keep_vref_on=0,swapxy=0,pmax=255,xohms=150,xmin=200,xmax=3900,ymin=200,ymax=3900
+gpu_mem=256
+```
+Modify the lines slightly above of the end of the file (uncomment some of the lines):
+```
+dtparam=i2c_arm=on
+#dtparam=i2s=on
+dtparam=spi=on
+enable_uart=1
+```
+Now insert the card into the RaspberryPi and verify that it boots up properly and that the screen displays correctly.
 
-On Windows : 
-Use Win32DiskImage : https://sourceforge.net/projects/win32diskimager/
+You can run raspi-config to **enable SSH** and to change the keyboard layout to whatever pleases you.
 
-Put the SD in the RaspberryPi 2 and boot it up. Run raspi-config (`sudo raspi-config`), change the GPU memory to 256 MB (in `advanced/memory split`).
+### Testing the touch screen
 
-Install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
+We'll test the raw events from the device files in /dev/ directory.
+
+```bash
+# Go to the device files
+cd /dev/input/
+
+# Display touch events (use event1 if a keyboard is connected, 2 if 2 USB devices, and so on)
+cat event0
+```
+Now touch the screen, you should see a lot of weird characters showing up on the terminal. This indicates that you're getting events from the touchscreen.
+
+### Installing wiringPi
+Follow the [official guide](http://wiringpi.com/download-and-install/).
+
+Too lazy? Here are the raw instructions:
+```bash
+# Do all of this on the Pi
+
+# Get the source
+sudo apt-get install git-core
+cd
+git clone git://git.drogon.net/wiringPi
+
+# Build the source
+cd wiringPi
+./build
+
+# Test that it worked
+gpio -v
+gpio readall
+``` 
+
+## Build Qt5 for the Pi
+
+Still on the Pi, install a bunch of development files (for simplicity we use build-dep, not everything is really needed, but it is easier this way), and prepare our target directory:
 
 ```bash
 sudo nano /etc/apt/sources.list
 ```
-And uncomment the line starting with deb-src. Save the file.
+Uncomment the line starting with deb-src. Save the file.
 
 ```bash
 sudo apt-get update
@@ -85,9 +140,7 @@ git clone https://github.com/raspberrypi/tools
 ```
 
 We'll now get the header files and static libraries from the RPi2, to cross-compile on the developement machine. To do that you need to have the RPi2 powered up and to have followed the previous steps.
-We'll create a directory called sysroot which will hold all includes and libs from the RaspberryPi, needed for the cross-compiler to work.
-
-Create a sysroot. Using rsync we can properly keep things synchronized in the future as well. This might take a little while. Replace IP with the address or hostname of the Pi.
+We'll create a directory called sysroot which will hold all includes and libs from the RaspberryPi, needed for the cross-compiler to work. Using rsync we can properly keep things synchronized in the future as well. This might take a little while. Replace IP with the address or hostname of the Pi.
 
 ```bash
 mkdir sysroot sysroot/usr sysroot/opt
@@ -98,9 +151,7 @@ rsync -avz pi@IP:/usr/local/include sysroot/usr
 rsync -avz pi@IP:/usr/local/lib sysroot/usr
 rsync -avz pi@IP:/opt/vc sysroot/opt
 ```
-
-Adjust symlinks to be relative. Instead of the old fixQualifiedLibraryPaths get a script that works:
-
+Adjust all the symlinks from the copied directories to be relative.
 ```bash
 wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
 chmod +x sysroot-relativelinks.py
@@ -112,6 +163,8 @@ Now let's build Qt5 for the Raspberry Pi from the source. You have two options, 
 wget http://download.qt.io/official_releases/qt/5.7/5.7.1/single/qt-everywhere-opensource-src-5.7.1.tar.gz
 tar xzf qt-everywhere-opensource-src-5.7.1.tar.gz
 ```
+  
+OR  
 
 **(NOT TESTED)**
 ```bash
@@ -168,4 +221,7 @@ sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
 # End If using QtWebEngine
 ```
 
+## Create a kit in QtCreator and deploy turntableService and turntableClient to the device
+
+// TODO
 
