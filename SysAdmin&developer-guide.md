@@ -229,8 +229,23 @@ Follow the step 5 (and only!) of this guide:
 https://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 
 For the lazyest (again), here are the copied steps:
-Launch Qt Creator and select Tools / Options... and then click on the Devices tab near the bottom left of the dialog.
-[[images/setup/kit/01.png]]
+
+Launch Qt Creator and select Tools / Options... and then click on the Devices tab near the bottom left of the dialog.  
+[[images/setup/kit/01.png]]  
+
+Click on Add... to open the Device Configuration Wizard. Select "Generic Linux Device" and then Start Wizard.  
+[[images/setup/kit/02.png]]  
+
+In the Connection screen, enter the appropriate parameters. The screen shot below shows typical values. You will need to enter the appropriate host name or IP address for the Raspberry Pi on your network.  
+[[images/setup/kit/03.png]]  
+
+Click Next > and then Finish.
+[[images/setup/kit/04.png]]  
+
+The subsequent Device Test screen should confirm that Qt Creator can communicate with and log in to the Raspberry Pi. If not, go back and correct the settings.  
+[[images/setup/kit/04.png]]  
+
+
 
 ### Deploy and debug programs to the Pi
 // TODO
