@@ -170,6 +170,7 @@ OR
 ```bash
 git clone git://code.qt.io/qt/qt5.git
 cd qt5
+# Can skip modules using parameters, see -help for details.
 perl init-repository
 ```
 
@@ -195,7 +196,7 @@ cd ~/raspi/qt5_build
     -skip qtwebengine \
     -v
 
-# Actually build Qt
+# Start the proper build of Qt
 make # use -j4 or more to speed up build time on a multicore machine
 
 # Copy build output to target directory
@@ -207,7 +208,7 @@ Qt is now built for the cross compiler and the device, we still need to deploy t
 rsync -avz ~/raspi/qt5pi pi@IP:/usr/local
 ```
 
-On the RaspberryPi 2, fix some things related to openGL :
+On the RaspberryPi 2, add some missing symlinks related to openGL :
 ```bash
 echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
 sudo ldconfig
@@ -225,7 +226,11 @@ sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
 
 ### Create a kit
 Follow the step 5 (and only!) of this guide:  
-https://www.ics.com/blog/configuring-qt-creator-raspberry-pi  
+https://www.ics.com/blog/configuring-qt-creator-raspberry-pi
+
+For the lazyest (again), here are the copied steps:
+Launch Qt Creator and select Tools / Options... and then click on the Devices tab near the bottom left of the dialog.
+[[images/setup/kit/01.png]]
 
 ### Deploy and debug programs to the Pi
 // TODO
