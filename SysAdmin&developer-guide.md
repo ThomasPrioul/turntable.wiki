@@ -230,22 +230,43 @@ https://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 
 For the lazyest (again), here are the copied steps:
 
-Launch Qt Creator and select Tools / Options... and then click on the Devices tab near the bottom left of the dialog.  
+Launch Qt Creator and select **Tools / Options...** and then click on the **Devices** tab near the bottom left of the dialog.  
 [[images/setup/kit/01.png]]  
 
-Click on Add... to open the Device Configuration Wizard. Select "Generic Linux Device" and then Start Wizard.  
+Click on **Add...** to open the Device Configuration Wizard. Select "Generic Linux Device" and then **Start Wizard**.  
 [[images/setup/kit/02.png]]  
 
-In the Connection screen, enter the appropriate parameters. The screen shot below shows typical values. You will need to enter the appropriate host name or IP address for the Raspberry Pi on your network.  
+In the **Connection** screen, enter the appropriate parameters. The screen shot below shows typical values. You will need to enter the appropriate host name or IP address for the Raspberry Pi on your network.  
 [[images/setup/kit/03.png]]  
 
-Click Next > and then Finish.
+Click **Next** > and then **Finish**.
 [[images/setup/kit/04.png]]  
 
 The subsequent Device Test screen should confirm that Qt Creator can communicate with and log in to the Raspberry Pi. If not, go back and correct the settings.  
-[[images/setup/kit/04.png]]  
+[[images/setup/kit/05.png]]  
 
+After clicking on **Close** you should see the board show up as a device, similar to the screen shot below:  
+[[images/setup/kit/06.png]]  
 
+Next, add the cross-compiler. From the **Tools / Options...** screen click on the **Build & Run** left tab and select **Compilers**. Click on **Add / GCC** and enter a new compiler with the name "GCC (PiCedric)" and the Compiler path set to **~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian/bin/arm-linux-gnueabihf-g++** (you can click on **Browse** and navigate to the file). You should then see the new compiler listed, as in the following screen shot.
+
+[[images/setup/kit/07a.png]]  
+
+Repeat the operation for G++.  
+
+[[images/setup/kit/07b.png]] 
+
+Next, select the **Debuggers** tab and add a new debugger. Click on **Add**, enter a suitable name, like "gdb (PiCedric)", and the path **~/raspi/tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/bin/arm-linux-gnueabihf-gdb**. The debugger entry should look similar to this:
+
+[[images/setup/kit/07c.png]]  
+
+Now we can go to the Qt Versions tab of the **Options** screen. Check if an entry shows up with the qmake location set to **~/raspi/qt5/bin/qmake**. If not, click on **Add...**, navigate to qmake, and give it a suitable version name. I used "Qt 5.7.1 (PiCedric)" as shown below.
+
+[[images/setup/kit/08.png]]  
+
+Finally, we are ready to combine these tools into what Qt Creator calls a kit. Click on the **Options** screen **Kits** tab, select **Add**, and create a kit using a suitable name, and the device, compiler, debugger, and Qt version we just created. The value of sysroot should be **~/raspi/sysroot** and the other fields can be left empty. The kit I created is shown below.
+
+[[images/setup/kit/09.png]]  
 
 ### Deploy and debug programs to the Pi
 // TODO
