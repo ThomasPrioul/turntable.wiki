@@ -1,0 +1,169 @@
+So, you want to enhance the code from this project? You're on the good page.
+Here you will find a description of how the 2 pieces of software were made. This will help you in the development of new features.
+
+Let's start with TurntableService, which is the simplest of both programs.
+
+# Developing new features for TurntableService
+
+## Get to know the source
+
+Here is a screenshot of the file tree of this project.
+
+[[images/dev/turntableService/file_tree.png]]  
+
+As you can see, there are only 6 header files and 4 source files. That's not very hard to go through.
+
+### main.cpp
+Let's explore from the main.cpp to the used sub-objects.
+```cpp
+#include "turntableservice.h"
+
+int main(int argc, char *argv[])
+{
+    qRegisterMetaType<int32_t>("int32_t"); // Needed for Qt meta engine, for QFuture
+    TurntableService app(argc, &argv);
+
+    auto result = app.initialize();
+    if (result == AppInitResult::HelpRequested ||
+        result == AppInitResult::VersionRequested)
+        return EXIT_SUCCESS;
+    else if (result == AppInitResult::Error)
+        return EXIT_FAILURE;
+
+    return app.exec();
+}
+```
+
+Not much to see here. We create an application object which will have an event loop, started by the call to `app.exec()`. Before that, we process the command line arguments in `app.initialize()`. Depending on the arguments, the program shall stop or continue.
+
+### turntableapplication.h
+Let's explain in a simplified way, how the app works.
+
+```cpp
+#include <QCoreApplication>
+#include "turntablenetwork.h"
+#include "turntablemotor.h"
+#include "turntabletracks.h"
+
+//! Possible results for Application initialization method
+enum class AppInitResult { Ok, Error, VersionRequested, HelpRequested };
+
+/*!
+    \class TurntableService
+    \brief The TurntableService class represents the core object of the turntable service application.
+
+    This class manages command line argument parsing, as well as initialization and linking between its submodules.
+    For example, the class will capture the motor events to send appropriate network messages.
+*/
+class TurntableService : public QCoreApplication
+{
+public:
+    // Pass argc and argv by reference or a segfault will happen when calling QCoreApplication::arguments() in initialize().
+    explicit TurntableService(int& argc, char** argv[]);
+
+    //! Processes all command line arguments and initializes the application.
+    AppInitResult initialize();
+
+private slots:
+    // Network event handlers
+    void clientConnected();
+    void clientDisconnected();
+    void messageReceived(const std::vector<char> &rawMessage);
+
+    // Motor event handlers
+    void motorMovementNotification(int32_t newPosition);
+    ...
+private:
+    bool isClientConnected;
+    TurntableMotor motor;
+    TurntableNetwork network;
+    TurntableTracks tracks;
+    ...    
+};
+```
+
+Here we can see that the **TurntableService** class has three main sub-objects:
+* a TurntableMotor instance,
+* a TurntableNetwork instance,
+* and a TurntableTracks instance.
+
+**TurntableTracks** manages the tracks configuration file. **TurntableMotor** provides functions and events related to the motor's control, while **TurntableNetwork** provides a `sendMessage` function and three events (connected, disconnect, messageReceived).
+
+The **TurntableNetwork** class doesn't do any parsing on its own. It uses a **CircularBuffer** internally to keep track of all received characters. Whenever `\r` or `\n` is received, a `messageReceived` event is emitted.
+
+All event handlers are registered in the **TurntableService** `initialize()` function.
+
+Parsing is done inside the **TurntableService** `messageReceived` event handler. Here is a sample of the lengthy function: 
+```cpp
+void TurntableService::messageReceived(const std::vector<char> &rawMessage)
+{
+    std::string msg(rawMessage.begin(), rawMessage.end());
+
+    if (startsWith(msg, query::stop)) {
+        motor.stop();
+    }
+    else if (startsWith(msg, query::reset)) {
+        motor.resetAsync();
+    }
+    else if (startsWith(msg, query::position)) {
+        if (isClientConnected) {
+            std::ostringstream output;
+            output << notif::position << motor.pos() << '\n';
+            network.sendMessage(output);
+        }
+    }
+    else if (startsWith(msg, query::sendConfig)) {
+        if (isClientConnected) {
+            std::ostringstream output;
+            output << notif::beginSendConfig << '\n';
+            for (auto i : tracks.getTracks()) {
+                output << notif::trackDefinition << '"' << i.first << "\" " << i.second << '\n';
+            }
+            output << notif::endSendConfig << '\n';
+            network.sendMessage(output);
+        }
+    }
+    else if (startsWith(msg, query::nbSteps)) {
+        if (isClientConnected) {
+            std::ostringstream output;
+            output << notif::nbSteps << ' ' << motor.steps() << '\n';
+            network.sendMessage(output);
+        }
+    }
+}
+```
+
+It's just a simple check on the beginning of the string. You just need to pay attention to the order of the if conditions, because some messages are prefixes of others.
+
+The network messages are defined **networkconfig.h**
+```cpp
+namespace NetworkConfig  {
+    // All commands end up with \n, \r is not mandatory
+    namespace Query {
+        const std::string reset = "RR";
+        const std::string stop = "RS";
+        const std::string move = "RD"; // RD <pos>
+        const std::string moveToTrack = "RD track"; // RD track "<trackname>"
+        const std::string moveToPosition = "RD pos"; // RD pos <pos>
+        const std::string position = "RP";
+        const std::string sendConfig = "RC"; // RC
+        const std::string nbSteps = "RI steps"; // RI steps
+        const std::string addTrack = "RV add"; // RV add "<trackName>" <pos>
+        const std::string deleteTrack = "RV del"; // RV del "<trackName>"
+    }
+
+    namespace Notification {
+        const std::string moveStarted = "SD start";
+        const std::string moveStopped = "SD stop";
+        const std::string resetStarted = "SR start";
+        const std::string resetStopped = "SR stop "; // SR stop <success: 0 or 1>
+        const std::string position = "SP "; // SP <pos>
+        const std::string beginSendConfig = "SC begin"; // SC begin
+        const std::string endSendConfig = "SC end"; // SC end
+        const std::string nbSteps = "SI steps"; // SI steps <nbSteps>
+        const std::string trackDefinition = "SV "; // SV "<trackname>" <pos>
+        const std::string addTrack = "SV add "; // SV add "<trackname>" <pos>
+        const std::string deleteTrack = "SV del "; // SV del "<trackname>" <pos>
+    }
+}
+```
