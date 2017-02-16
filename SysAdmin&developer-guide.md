@@ -53,7 +53,7 @@ We will use the **Raspbian Jessie Lite** distro as a starting base:
 https://www.raspberrypi.org/downloads/raspbian/  
 
 Get the ZIP version and unzip it somewhere on your computer.
-Write the .img file on an SD card, using Win32DiskImager on Windows, or using the **dd** tool on Linux :
+Write the .img file on an SD card, using [Win32DiskImager](https://sourceforge.net/projects/win32diskimager) on Windows, or using the **dd** tool on Linux :
 ```bash
 sudo dd if=201x-xx-xx-raspbian-jessie.img of=/dev/<sdcardDevice> bs=4M
 ```
@@ -76,7 +76,11 @@ enable_uart=1
 ```
 Now insert the card into the RaspberryPi and verify that it boots up properly and that the screen displays correctly.
 
-You can run raspi-config to **enable SSH** and to change the keyboard layout to whatever pleases you.
+Now run raspi-config to **enable SSH**. You can also change the keyboard layout to whatever pleases you.
+```bash
+sudo raspi-config
+```
+
 
 ### Testing the touch screen
 
@@ -89,7 +93,7 @@ cd /dev/input/
 # Display touch events (use event1 if a keyboard is connected, 2 if 2 USB devices, and so on)
 cat event0
 ```
-Now touch the screen, you should see a lot of weird characters showing up on the terminal. This indicates that you're getting events from the touchscreen.
+Now touch the screen, you should see a lot of weird characters showing up on the terminal. This indicates that you're getting events from the touchscreen. Press **CTRL+C** to get out of **cat** command.
 
 ### Installing wiringPi
 Follow the [official guide](http://wiringpi.com/download-and-install/).
@@ -231,28 +235,34 @@ https://www.ics.com/blog/configuring-qt-creator-raspberry-pi
 For the lazyest (again), here are the copied steps:
 
 Launch Qt Creator and select **Tools / Options...** and then click on the **Devices** tab near the bottom left of the dialog.  
+
 [[images/setup/kit/01.png]]  
 
-Click on **Add...** to open the Device Configuration Wizard. Select "Generic Linux Device" and then **Start Wizard**.  
+Click on **Add...** to open the Device Configuration Wizard. Select "Generic Linux Device" and then **Start Wizard**.
+  
 [[images/setup/kit/02.png]]  
 
 In the **Connection** screen, enter the appropriate parameters. The screen shot below shows typical values. You will need to enter the appropriate host name or IP address for the Raspberry Pi on your network.  
+
 [[images/setup/kit/03.png]]  
 
 Click **Next** > and then **Finish**.
+
 [[images/setup/kit/04.png]]  
 
-The subsequent Device Test screen should confirm that Qt Creator can communicate with and log in to the Raspberry Pi. If not, go back and correct the settings.  
+The subsequent Device Test screen should confirm that Qt Creator can communicate with and log in to the Raspberry Pi. If not, go back and correct the settings.
+  
 [[images/setup/kit/05.png]]  
 
 After clicking on **Close** you should see the board show up as a device, similar to the screen shot below:  
+
 [[images/setup/kit/06.png]]  
 
-Next, add the cross-compiler. From the **Tools / Options...** screen click on the **Build & Run** left tab and select **Compilers**. Click on **Add / GCC** and enter a new compiler with the name "GCC (PiCedric)" and the Compiler path set to **~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian/bin/arm-linux-gnueabihf-g++** (you can click on **Browse** and navigate to the file). You should then see the new compiler listed, as in the following screen shot.
+Next, add the cross-compiler. From the **Tools / Options...** screen click on the **Build & Run** left tab and select **Compilers**. Click on **Add / GCC / C++** and enter a new compiler with the name "G++ (PiCedric)" and the Compiler path set to **~/raspi/tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian/bin/arm-linux-gnueabihf-g++** (you can click on **Browse** and navigate to the file). You should then see the new compiler listed, as in the following screen shot.
 
 [[images/setup/kit/07a.png]]  
 
-Repeat the operation for G++.  
+Repeat the operation for GCC, using **Add / GCC / C**.  
 
 [[images/setup/kit/07b.png]] 
 
@@ -269,4 +279,13 @@ Finally, we are ready to combine these tools into what Qt Creator calls a kit. C
 [[images/setup/kit/09.png]]  
 
 ### Deploy and debug programs to the Pi
-// TODO
+
+Open the two projects (turntableService and turntableClient) in QtCreator. When asked for which kits to use, make sure to check both kits.
+
+[[images/setup/build-pi/01.png]]  
+
+Now you can just chose the Pi kit in the run options (bottom left corner of window) and press the **Run** button (Ctrl+R). Then the program will be deployed and launched on the Raspberry Pi, with remote standard output. You can even use the debugger using the **Debug** button (F5).
+
+
+[[images/setup/build-pi/02.png]]  
+
