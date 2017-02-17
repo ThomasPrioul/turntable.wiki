@@ -219,11 +219,11 @@ The IP and port are separated by a semicolon.
 
 The important classes are in the **controllers** and **models** folders.
 In the controllers, you will find two classes : **TurntableController** and **LocoController**.
-These classes are the backends for the HMI. They provide property that the HMI can bind too, while also featuring important application code.
+These classes are the backends for the HMI. They provide properties that the HMI can bind too, while also featuring important application code.
 
-While in TurntableService, parsing of the received commands is done by the application object, in TurntableClient, the messages are broadcasted to controllers who decide what to do with every message they receive. Every controller also has direct access to the app and network objects through a TurntableApplication object pointer.
+While in TurntableService the parsing of the received commands is done by the application object, in TurntableClient, the messages are broadcasted to controllers who decide what to do with every message they receive. Every controller also has direct access to the app and network objects through a TurntableApplication object pointer.
 
-The controllers inherit **IController**, which gives them a few class members that are useful for development.
+The controllers inherit **IController**, which gives them a few class members that are useful for development, such as a pointer to the application object. This could be decoupled, but for now, it isn't.
 
 ### Front-end QML files
 
@@ -276,4 +276,20 @@ ApplicationWindow {
 
 ## Adding a new controller to TurntableClient
 
-// TODO
+- Create a new class in the **controllers** folder. Inherit **IController** and QObject and use the **Q_INTERFACES()** macro in the header file.  
+Take example from **TurntableController** to do that.
+
+- Reimplement the **messageReceived** slot and connect it to the app's event in the constructor.  
+Again, take example from **TurntableController**.
+
+Your controller can now receive messages and parse them to do whatever you want.
+
+- Implement your various objects in your class. Expose the objects you want to the QML front-end, by using the **QPROPERTY()** macro and by implementing getters, setters, and valueChanged signals.
+Once again, get inspired from **TurntableController.h**.
+
+- To expose lists to QML ListViews, you need to use a QQmlPropertyList object, that wraps your QList. This is a bit annoying but it's one of the simplest ways to do it. This is used in both already coded controllers, so get inspired again.
+
+- Create a QML file that will be your controller page (create it in the **views** folder). Instantiate this QML object in main.qml, next to the other controllers.  
+Provide a way to reach that controller, by adding a TabButton or using another layout for the ApplicationWindow.
+
+- Use layouts as much as possible in your QML files (GridLayout, ColumnLayout, RowLayout). Layouts are handy to organize your graphical items, and can change flowdirection on the fly. Check how the turntable page panes go from side by side to one on top of the other, as you change the aspect ratio to a portrait one.
