@@ -4,8 +4,14 @@ There are no command line options for this app, just run it from the command lin
 ./turntableClient
 ```
 
-You will be presented with this page:
+You will see the following page:
 
-// IMG HOME
+[[images/help/client/home.png]]
 
-The top toolbar...
+The top toolbar contains tabs that allow you to navigate between the different application topics:
+* Home and network log,
+* Turntable control,
+* Locomotive control,
+* ...other modules to be made (depot for example).
+
+The ellipsis button on the right side is a menu that allows you to connect/disconnect to/from the server or to exit the program.
