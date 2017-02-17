@@ -4,4 +4,6 @@ Welcome to the RaspberryPi-controlled model-making railway turntable wiki!
 
 [[Turntable GUI client user guide|TurntableClient-user-guide]]
 
-[[Turntable service|TurntableService-user&maintenance-guide]]
+[[Turntable service user guide|TurntableService-user&maintenance-guide]]
+
+[[New features development guide|New-features-development-guide]]
