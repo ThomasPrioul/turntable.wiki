@@ -46,8 +46,14 @@ You can use the **LEFT** and **RIGHT** to control the turntable at a low speed. 
 
 [[images/help/client/turntable02.png]]
 
+On the right side, there is a list of tracks. Use the **ADD TRACK** button to create new tracks:
+
+[[images/help/client/turntable06.png]]
+
+Use the **CURRENT** button to use the current motor position as the new track position.
+
+Each track item has an ellipsis button, which allows you to **Delete** or **Go to** that track.
+
 [[images/help/client/turntable03.png]]
-
 [[images/help/client/turntable04.png]]
-
 [[images/help/client/turntable05.png]]
