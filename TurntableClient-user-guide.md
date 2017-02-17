@@ -1,9 +1,18 @@
+# User guide for TurntableClient program
+
 This GUI app allows you to control the turntable's behavior in a friendly way.
+
+## Running the program
 There are no command line options for this app, just run it from the command line:
 ```bash
 ./turntableClient
 ```
 
+> Note: to use all features, make sure to run the DCC server on the computer and connect it to the TurntableService program.  
+> You can directly connect the TurntableClient to the TurntableService, but you will only be able to control the turntable, not the locomotives.
+
+## Exploring the program
+### Connecting to the server
 You will see the following page:
 
 [[images/help/client/home.png]]
@@ -24,3 +33,21 @@ Let's do that to explore the rest of the app.
 As said before, once connected, the **home** page contains the network activity log.
 
 [[images/help/client/log.png]]
+
+### Using the turntable tab
+
+Here is the base page that you should see the first time you run the app, providing the TurntableService program is running. Otherwise, you won't see the turntable state representation on the right.
+
+[[images/help/client/turntable01.png]]
+
+> There are not yet any warning messages to inform you that the connection between the DCC server and TurntableService doesn't exit.
+
+You can use the **LEFT** and **RIGHT** to control the turntable at a low speed. This allows you to do precision positioning in front of tracks. Notice the activity indicator next to the **Turntable state** label.
+
+[[images/help/client/turntable02.png]]
+
+[[images/help/client/turntable03.png]]
+
+[[images/help/client/turntable04.png]]
+
+[[images/help/client/turntable05.png]]
