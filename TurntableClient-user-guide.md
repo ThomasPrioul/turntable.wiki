@@ -21,4 +21,6 @@ Let's do that to explore the rest of the app.
 
 [[images/help/client/connect02.png]]
 
+As said before, once connected, the **home** page contains the network activity log.
+
 [[images/help/client/log.png]]
