@@ -167,3 +167,30 @@ namespace NetworkConfig  {
     }
 }
 ```
+
+## Adding a new network command to TurntableService
+
+- Define two new strings in networkconfig.h, one for the client command and one for the server response (query and notification).
+- In TurntableService::messageReceived(), add a new if statement in the body of the function, to handle this type of request (use startsWith function).
+- Still in this method, parse the line using a std::istringstream. Get the possible arguments from the line and call methods on the motor, for example.
+- If you have an answer to send, create a std::ostringstream and construct your message. Use network.sendMessage(streamVar) to send the string to the client.
+
+## Adding a new command line parameter to TurntableService
+
+All command line parameters are parsed in TurntableService::initialize().
+
+- Create a new QCommandLineOption object. There are different constructors for "flag-only" parameters and options that actually have a parameter that comes next, that needs to be retrieved. You can have several names for the same option (-o & --options, for example).
+- Add this QCommandLineOption object to the QCommandLineParser object:
+```cpp
+parser.addOptions({ ipOption, portOption, stepsOption, reverseOption, polarityOption, <YOUR_OPTION> });
+```
+- Test if the flag is present and parse the contents of the parameter (if any):
+```cpp
+if (parser.isSet(ipOption)) {
+    const QString ipArg = parser.value(ipOption);
+    if (!networkAddr.setAddress(ipArg)) {               
+        return AppInitResult::Error;
+    }
+    // Do Something here
+}
+```
