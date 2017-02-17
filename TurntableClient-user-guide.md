@@ -57,3 +57,23 @@ Each track item has an ellipsis button, which allows you to **Delete** or **Go t
 [[images/help/client/turntable03.png]]
 [[images/help/client/turntable04.png]]
 [[images/help/client/turntable05.png]]
+
+### Using the locomotives tab
+
+> This tab is a WIP.
+
+This tab allows you to control a locomotive by sending commands to the DCC server.
+
+First, power on the DCC network by pressing **POWER ON** the right side of the screen. The button should then be active and its text should now display "Power OFF". If it doesn't, then the DCC server isn't configured or properly connected.
+
+[[images/help/client/locomotives01.png]]
+
+Now, type the ID of the locomotive that you want to control on the text field on the top of the page. Then press **REFRESH** to get the current state of that locomotive (the extra functions, speed, and direction, for example).
+
+Use the slider to move the locomotive. Speed is only changed on release of the slider thumb. Press **STOP** or put the slider to 0 to stop the locomotive.
+The speed goes from 0 to 126 (careful: that's fast).
+
+Finally, press any of the 29 little buttons to use the locomotive's extra features (headlights, klaxon, etc).
+
+> This picture should have the right button in blue.
+[[images/help/client/locomotives02.png]]
