@@ -15,3 +15,10 @@ The top toolbar contains tabs that allow you to navigate between the different a
 * ...other modules to be made (depot for example).
 
 The ellipsis button on the right side is a menu that allows you to connect/disconnect to/from the server or to exit the program.
+Let's do that to explore the rest of the app.
+
+[[images/help/client/connect01.png]]
+
+[[images/help/client/connect02.png]]
+
+[[images/help/client/log.png]]
