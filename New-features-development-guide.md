@@ -205,6 +205,8 @@ Here is a screenshot of the file tree of this project (excluding header files).
 
 There are a lot more files than in TurntableClient, but not so much more lines of code, only 2000 against 1000.
 
+### Backend C++ files
+
 Similar to TurntableService, the main.cpp code just creates a **TurtableApplication** instance where all the work is done in an event loop.  
 There is a **DccClientNetwork** class, which works the same as the turntableService network class. It features the same functions and events, except it's a client and not a server. Therefore it has connectToHost and disconnectFromHost methods.  
 
@@ -215,3 +217,63 @@ The **clientsettings** class manages and store the connection settings for the s
 
 The IP and port are separated by a semicolon.
 
+The important classes are in the **controllers** and **models** folders.
+In the controllers, you will find two classes : **TurntableController** and **LocoController**.
+These classes are the backends for the HMI. They provide property that the HMI can bind too, while also featuring important application code.
+
+While in TurntableService, parsing of the received commands is done by the application object, in TurntableClient, the messages are broadcasted to controllers who decide what to do with every message they receive. Every controller also has direct access to the app and network objects through a TurntableApplication object pointer.
+
+The controllers inherit **IController**, which gives them a few class members that are useful for development.
+
+### Front-end QML files
+
+All the HMI files are stored in the **views** folder. There is also a main.qml in the project root, which defines the ApplicationWindow layout (simplified-version below):
+```qml
+ApplicationWindow {
+    id: window; height: 480; width: 800;
+
+    header: ToolBar {
+        id: header
+        RowLayout {
+            TabBar {
+                id: bar
+                TabButton { text: qsTr("Home") }
+                TabButton { text: qsTr("Turntable") }
+                TabButton { text: qsTr("Locomotives") }
+            }
+
+            ToolButton {
+                contentItem: Image {
+                    source: "qrc:/images/menu.png"
+                }
+                onClicked: optionsMenu.open()
+
+                Menu {
+                    id: optionsMenu
+                    MenuItem {
+                        text: app.connected ? qsTr("Disconnect") : qsTr("Connect")
+                        onTriggered: { /* ... */ }
+                    }
+
+                    MenuItem {
+                        text: qsTr("Exit")
+                        onTriggered: { /* ... */ }
+                    }
+                }
+            }
+        }
+    }
+
+    StackLayout {
+        currentIndex: bar.currentIndex
+
+        HomeView { id: homeView }
+        TurntableView { id: turntableView; enabled: app.connected; }
+        LocomotivesView { id: locomotivesView; enabled: app.connected }
+    }
+}
+```
+
+## Adding a new controller to TurntableClient
+
+// TODO
