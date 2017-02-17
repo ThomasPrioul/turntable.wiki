@@ -194,3 +194,24 @@ if (parser.isSet(ipOption)) {
     // Do Something here
 }
 ```
+
+# Developing new features for TurntableClient
+
+## Get to know the source
+
+Here is a screenshot of the file tree of this project (excluding header files).
+
+[[images/dev/turntableClient/file_tree.png]]  
+
+There are a lot more files than in TurntableClient, but not so much more lines of code, only 2000 against 1000.
+
+Similar to TurntableService, the main.cpp code just creates a **TurtableApplication** instance where all the work is done in an event loop.  
+There is a **DccClientNetwork** class, which works the same as the turntableService network class. It features the same functions and events, except it's a client and not a server. Therefore it has connectToHost and disconnectFromHost methods.  
+
+The **clientsettings** class manages and store the connection settings for the server (ip and port). Similar to turntableService, see [[TurntableService-user&maintenance-guide]], it stores this information in a text file in ~/.turntableClientCfg. It is a one-line file like this:
+```
+192.168.XXX.XXX;20XX
+```
+
+The IP and port are separated by a semicolon.
+
